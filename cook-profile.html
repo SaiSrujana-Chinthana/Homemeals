@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cook Dashboard - HomeMeals Connect</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #ff6347;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #ff6347;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .welcome-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cook-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ff6347;
+        }
+
+        .cook-details h2 {
+            margin-bottom: 5px;
+        }
+
+        .availability-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #ccc;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #28a745;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 27px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #ff6347, #ff7f50);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .dishes-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .add-dish-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-dish-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .dish-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .dish-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #ff6347;
+        }
+
+        .dish-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .dish-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .dish-price {
+            color: #ff6347;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .dish-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-small:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #ff6347;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6347;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .image-upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .image-upload-box:hover {
+            background: #e8ecff;
+            border-color: #5568d3;
+        }
+
+        .image-upload-box.has-image {
+            border-style: solid;
+            border-color: #28a745;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .image-preview.show {
+            display: block;
+        }
+
+        .remove-image-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .remove-image-btn.show {
+            display: inline-block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #ff6347, #ff7f50);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        #emptyDishes {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .dishes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍳 Cook Dashboard</h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="window.location.href='index.html'">Home</button>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="welcome-section">
+                <div class="welcome-info">
+                    <img id="cookAvatar" class="cook-avatar" src="https://i.pravatar.cc/150?img=12" alt="Cook Avatar">
+                    <div class="cook-details">
+                        <h2 id="cookName">Welcome, Chef!</h2>
+                        <p id="cookSpecialties">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="availability-toggle">
+                    <span style="font-weight: 600;">Available for Orders</span>
+                    <div class="toggle-switch" id="availabilityToggle" onclick="toggleAvailability()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span id="availabilityText" style="font-weight: 600; color: #28a745;">Yes</span>
+                </div>
+
+                <button class="btn btn-primary" onclick="openEditProfileModal()">Edit Profile</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalDishes">0</div>
+                    <div class="stat-label">Total Dishes</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-number" id="averageRating">4.5</div>
+                    <div class="stat-label">Average Rating</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dishes-section">
+            <div class="section-header">
+                <h3 class="section-title">My Food Items</h3>
+                <button class="add-dish-btn" onclick="openAddDishModal()">➕ Add New Dish</button>
+            </div>
+
+            <div id="dishesGrid" class="dishes-grid"></div>
+
+            <div id="emptyDishes" style="display:none;">
+                <h3>No dishes added yet!</h3>
+                <p>Start building your menu by adding your first dish.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Dish Modal -->
+    <div id="dishModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDishModal()">&times;</span>
+            <h2 id="modalTitle">Add New Dish</h2>
+            <form id="dishForm">
+                <div class="form-group">
+                    <label>Dish Name</label>
+                    <input type="text" id="dishName" required placeholder="e.g., Butter Chicken, Masala Dosa">
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="dishDescription" placeholder="Describe ingredients, cooking style, taste..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" id="dishPrice" required min="1" placeholder="150">
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="dishCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Dessert">Dessert</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Cuisine Type</label>
+                    <input type="text" id="dishCuisine" placeholder="e.g., Punjabi, South Indian">
+                </div>
+
+                <div class="form-group">
+                    <label>Prep Time (minutes)</label>
+                    <input type="number" id="dishPrepTime" min="1" placeholder="30">
+                </div>
+
+                <div class="form-group">
+                    <label>Spice Level</label>
+                    <select id="dishSpiceLevel">
+                        <option value="None/Mild">None/Mild</option>
+                        <option value="Mild">Mild</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Very High">Very High</option>
+                    </select>
+                </div>
+
+                <!-- Dish Image Upload -->
+                <div class="form-group">
+                    <label>Dish Image</label>
+                    <div class="image-upload-box" id="dishImageUpload" onclick="document.getElementById('dishImageInput').click()">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Click to upload dish photo</div>
+                        <small style="color: #999;">JPG, PNG • Max 5MB</small>
+                        <input type="file" id="dishImageInput" class="file-input" accept="image/*">
+                        <img id="dishImagePreview" class="image-preview" alt="Dish Preview">
+                        <button type="button" id="removeDishImage" class="remove-image-btn" onclick="removeDishImagePreview(event)">Remove Photo</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="dishSubmitBtn">Add Dish to Menu</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditProfileModal()">&times;</span>
+            <h2>Edit Profile</h2>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Specialties/Cuisine</label>
+                    <input type="text" id="editSpecialties" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Bio/About</label>
+                    <textarea id="editBio" required rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="editLocation">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="editPhone">
+                </div>
+
+                <div class="form-group">
+                    <label>Experience (years)</label>
+                    <input type="number" id="editExperience" min="0">
+                </div>
+
+                <button type="submit" class="submit-btn">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentCook = null;
+        let dishes = [];
+        let editingDishId = null;
+        let dishImageBase64 = '';
+
+        // Load current cook from localStorage
+        function loadCurrentCook() {
+            const currentUser = localStorage.getItem('currentUser');
+
+            if (!currentUser) {
+                alert('Please login first');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentCook = JSON.parse(currentUser);
+
+            if (currentCook.type !== 'cook') {
+                alert('Access denied. Cooks only!');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Get full cook data
+            const allUsers = JSON.parse(localStorage.getItem('homemeals_users') || '[]');
+            const cookData = allUsers.find(u => u.email === currentCook.email && u.type === 'cook');
+
+            if (cookData) {
+                currentCook = cookData;
+            }
+
+            // Display cook info
+            document.getElementById('cookName').textContent = `Welcome, ${currentCook.name}!`;
+            document.getElementById('cookSpecialties').textContent = currentCook.specialties || 'Home Cook';
+            document.getElementById('cookAvatar').src = currentCook.profilePicUrl || 'https://i.pravatar.cc/150?img=12';
+            document.getElementById('averageRating').textContent = (currentCook.averageRating || 4.5).toFixed(1);
+            document.getElementById('totalOrders').textContent = currentCook.totalOrders || 0;
+
+            // Set availability toggle
+            const isAvailable = currentCook.available !== false;
+            const toggle = document.getElementById('availabilityToggle');
+            const text = document.getElementById('availabilityText');
+
+            if (isAvailable) {
+                toggle.classList.add('active');
+                text.textContent = 'Yes';
+                text.style.color = '#28a745';
+            } else {
+                toggle.classList.remove('active');
+                text.textContent = 'No';
+                text.style.color = '#dc3545';
+            }
+
+            loadDishes();
+        }
+
+        // Load cook's dishes
+        function loadDishes() {
+            const allDishes = JSON.parse(localStorage.getItem('homemeals_menu') || '[]');
+            dishes = allDishes.filter(d => d.cookEmail === currentCook.email);
+
+            document.getElementById('totalDishes').textContent = dishes.length;
+            displayDishes();
+        }
+
+        // Display dishes
+        function displayDishes() {
+            const grid = document.getElementById('dishesGrid');
+            const emptyDiv = document.getElementById('emptyDishes');
+
+            if (dishes.length === 0) {
+                grid.style.display = 'none';
+                emptyDiv.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            emptyDiv.style.display = 'none';
+
+            grid.innerHTML = dishes.map(dish => `
+                <div class="dish-card">
+                    <img src="${dish.imageUrl || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400'}" 
+                         alt="${dish.name}" 
+                         class="dish-image"
+                         onerror="this.src='https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400'">
+                    <div class="dish-name">${dish.name}</div>
+                    <div class="dish-price">₹${dish.price}</div>
+                    <div style="color:#666;font-size:0.9rem;margin-bottom:1rem;">${dish.description || ''}</div>
+                    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;font-size:0.85rem;color:#666;">
+                        <span>📂 ${dish.category}</span>
+                        <span>🌶️ ${dish.spiceLevel || 'Medium'}</span>
+                        <span>⏱️ ${dish.prepTime || 30}min</span>
+                    </div>
+                    <div class="dish-actions">
+                        <button class="btn-small btn-edit" onclick="editDish('${dish.id}')">Edit</button>
+                        <button class="btn-small btn-delete" onclick="deleteDish('${dish.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Handle dish image upload
+        document.addEventListener('DOMContentLoaded', function() {
+            const dishImageInput = document.getElementById('dishImageInput');
+            if (dishImageInput) {
+                dishImageInput.addEventListener('change', function(e) {
+                    handleDishImageUpload(e);
+                });
+            }
+        });
+
+        function handleDishImageUpload(event) {
+            const file = event.target.files[0];
+
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image size should be less than 5MB');
+                    event.target.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    dishImageBase64 = e.target.result;
+                    document.getElementById('dishImagePreview').src = dishImageBase64;
+                    document.getElementById('dishImagePreview').classList.add('show');
+                    document.getElementById('removeDishImage').classList.add('show');
+                    document.getElementById('dishImageUpload').classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeDishImagePreview(event) {
+            event.stopPropagation();
+            dishImageBase64 = '';
+            document.getElementById('dishImageInput').value = '';
+            document.getElementById('dishImagePreview').classList.remove('show');
+            document.getElementById('removeDishImage').classList.remove('show');
+            document.getElementById('dishImageUpload').classList.remove('has-image');
+        }
+
+        // Toggle availability
+        function toggleAvailability() {
+            const allUsers = JSON.parse(localStorage.getItem('homemeals_users') || '[]');
+            const cookIndex = allUsers.findIndex(u => u.email === currentCook.email && u.type === 'cook');
+
+            if (cookIndex !== -1) {
+                allUsers[cookIndex].available = !allUsers[cookIndex].available;
+                localStorage.setItem('homemeals_users', JSON.stringify(allUsers));
+                currentCook.available = allUsers[cookIndex].available;
+
+                const toggle = document.getElementById('availabilityToggle');
+                const text = document.getElementById('availabilityText');
+
+                if (currentCook.available) {
+                    toggle.classList.add('active');
+                    text.textContent = 'Yes';
+                    text.style.color = '#28a745';
+                } else {
+                    toggle.classList.remove('active');
+                    text.textContent = 'No';
+                    text.style.color = '#dc3545';
+                }
+            }
+        }
+
+        // Edit profile modal
+        function openEditProfileModal() {
+            document.getElementById('editName').value = currentCook.name || '';
+            document.getElementById('editSpecialties').value = currentCook.specialties || '';
+            document.getElementById('editBio').value = currentCook.bio || '';
+            document.getElementById('editLocation').value = currentCook.location || '';
+            document.getElementById('editPhone').value = currentCook.phone || '';
+            document.getElementById('editExperience').value = currentCook.experience || 5;
+            document.getElementById('editProfileModal').style.display = 'flex';
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+
+        // Save profile changes
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const allUsers = JSON.parse(localStorage.getItem('homemeals_users') || '[]');
+            const cookIndex = allUsers.findIndex(u => u.email === currentCook.email && u.type === 'cook');
+
+            if (cookIndex !== -1) {
+                allUsers[cookIndex].name = document.getElementById('editName').value;
+                allUsers[cookIndex].specialties = document.getElementById('editSpecialties').value;
+                allUsers[cookIndex].bio = document.getElementById('editBio').value;
+                allUsers[cookIndex].location = document.getElementById('editLocation').value;
+                allUsers[cookIndex].phone = document.getElementById('editPhone').value;
+                allUsers[cookIndex].experience = parseInt(document.getElementById('editExperience').value) || 5;
+
+                localStorage.setItem('homemeals_users', JSON.stringify(allUsers));
+
+                // Update currentUser
+                localStorage.setItem('currentUser', JSON.stringify({
+                    email: allUsers[cookIndex].email,
+                    name: allUsers[cookIndex].name,
+                    type: 'cook'
+                }));
+
+                alert('Profile updated successfully!');
+                closeEditProfileModal();
+                loadCurrentCook();
+            }
+        });
+
+        // Modal functions
+        function openAddDishModal() {
+            editingDishId = null;
+            dishImageBase64 = '';
+            document.getElementById('modalTitle').textContent = 'Add New Dish';
+            document.getElementById('dishSubmitBtn').textContent = 'Add Dish to Menu';
+            document.getElementById('dishForm').reset();
+            document.getElementById('dishImagePreview').classList.remove('show');
+            document.getElementById('removeDishImage').classList.remove('show');
+            document.getElementById('dishImageUpload').classList.remove('has-image');
+            document.getElementById('dishModal').style.display = 'flex';
+        }
+
+        function closeDishModal() {
+            document.getElementById('dishModal').style.display = 'none';
+        }
+
+        // Edit dish
+        function editDish(dishId) {
+            const dish = dishes.find(d => d.id === dishId);
+            if (!dish) return;
+
+            editingDishId = dishId;
+            dishImageBase64 = dish.imageUrl || '';
+
+            document.getElementById('modalTitle').textContent = 'Edit Dish Details';
+            document.getElementById('dishSubmitBtn').textContent = 'Update Dish';
+            document.getElementById('dishName').value = dish.name;
+            document.getElementById('dishDescription').value = dish.description || '';
+            document.getElementById('dishPrice').value = dish.price;
+            document.getElementById('dishCategory').value = dish.category;
+            document.getElementById('dishCuisine').value = dish.cuisine || '';
+            document.getElementById('dishPrepTime').value = dish.prepTime || '';
+            document.getElementById('dishSpiceLevel').value = dish.spiceLevel || 'Medium';
+
+            if (dish.imageUrl) {
+                document.getElementById('dishImagePreview').src = dish.imageUrl;
+                document.getElementById('dishImagePreview').classList.add('show');
+                document.getElementById('removeDishImage').classList.add('show');
+                document.getElementById('dishImageUpload').classList.add('has-image');
+            }
+
+            document.getElementById('dishModal').style.display = 'flex';
+        }
+
+        // Delete dish
+        function deleteDish(dishId) {
+            const dish = dishes.find(d => d.id === dishId);
+            if (!dish) return;
+
+            if (!confirm(`Are you sure you want to delete "${dish.name}"? This action cannot be undone.`)) {
+                return;
+            }
+
+            const allDishes = JSON.parse(localStorage.getItem('homemeals_menu') || '[]');
+            const updatedDishes = allDishes.filter(d => d.id !== dishId);
+
+            localStorage.setItem('homemeals_menu', JSON.stringify(updatedDishes));
+            loadDishes();
+            alert('Dish deleted successfully!');
+        }
+
+        // Form submission
+        document.getElementById('dishForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!dishImageBase64 && !editingDishId) {
+                alert('Please upload a dish image!');
+                return;
+            }
+
+            const dishData = {
+                id: editingDishId || Date.now(),
+                cookEmail: currentCook.email,
+                cookName: currentCook.name,
+                name: document.getElementById('dishName').value,
+                description: document.getElementById('dishDescription').value,
+                price: parseFloat(document.getElementById('dishPrice').value),
+                category: document.getElementById('dishCategory').value,
+                cuisine: document.getElementById('dishCuisine').value,
+                prepTime: parseInt(document.getElementById('dishPrepTime').value) || 30,
+                spiceLevel: document.getElementById('dishSpiceLevel').value,
+                imageUrl: dishImageBase64 || 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400',
+                isAvailable: true,
+                averageRating: 0,
+                totalRatings: 0
+            };
+
+            const allDishes = JSON.parse(localStorage.getItem('homemeals_menu') || '[]');
+
+            if (editingDishId) {
+                const dishIndex = allDishes.findIndex(d => d.id === editingDishId);
+                if (dishIndex !== -1) {
+                    allDishes[dishIndex] = dishData;
+                }
+            } else {
+                allDishes.push(dishData);
+            }
+
+            localStorage.setItem('homemeals_menu', JSON.stringify(allDishes));
+
+            alert(editingDishId ? 'Dish updated successfully!' : 'Dish added successfully!');
+            closeDishModal();
+            loadDishes();
+        });
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('currentUser');
+            alert('Logged out successfully!');
+            window.location.href = 'index.html';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const dishModal = document.getElementById('dishModal');
+            const profileModal = document.getElementById('editProfileModal');
+
+            if (event.target === dishModal) {
+                closeDishModal();
+            }
+            if (event.target === profileModal) {
+                closeEditProfileModal();
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', loadCurrentCook);
+        
+</script>
+</body>
+</html>
