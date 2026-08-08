@@ -768,7 +768,7 @@
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
       
-      const response = await fetch('http://localhost:5000/api/test', {
+      const response = await fetch('/api/test', {
         method: 'GET',
         headers: { 'Accept': 'application/json' },
         signal: controller.signal
