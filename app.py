@@ -1211,3 +1211,13 @@ if __name__ == '__main__':
     print("ADD DISH: POST /api/dishes/add (multipart/form-data)")
     print("BULK FOOD IMAGES: POST /api/dishes/bulk-upload-images (multipart/form-data)")
     app.run(debug=True, port=5000, host='0.0.0.0')
+
+@app.route('/')
+def home():
+    return send_from_directory(BASE_DIR, 'index.html')
+
+
+if __name__ == '__main__':
+    init_sample_data()
+    print("\nHomeMeals Connect Backend Starting with UPLOADED IMAGES")
+    app.run(debug=True, port=5000, host='0.0.0.0')
