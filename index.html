@@ -591,7 +591,7 @@
 
       console.log(' Sending registration data:', data);
 
-      const response = await fetch('http://localhost:5000/api/auth/register', {
+      const response = fetch('/api/auth/register', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -661,7 +661,7 @@
 
       console.log(' Sending login data:', data);
 
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const response = fetch('/api/auth/login', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
