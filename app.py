@@ -905,7 +905,7 @@ def get_cooks():
             cooks = [cook.copy() for cook in users_data if cook.get('type') == 'cook']
         for cook in cooks:
             if cook.get('profilePic') and not str(cook['profilePic']).startswith('http'):
-                cook['profilePicUrl'] = f'http://localhost:5000/static/profiles/{cook["profilePic"]}'
+                cook['profilePicUrl'] = f'/static/profiles/{cook["profilePic"]}'
         return jsonify({'cooks': cooks, 'count': len(cooks)}), 200
     except Exception as e:
         return jsonify({'error': str(e), 'cooks': [], 'count': 0}), 500
@@ -923,7 +923,7 @@ def get_cook_details(cook_email):
         if not cook:
             return jsonify({'message': 'Cook not found'}), 404
         if cook.get('profilePic') and not str(cook['profilePic']).startswith('http'):
-            cook['profilePicUrl'] = f'http://localhost:5000/static/profiles/{cook["profilePic"]}'
+          cook['profilePicUrl'] = f'/static/profiles/{cook["profilePic"]}'
         return jsonify({'cook': cook}), 200
     except Exception as e:
         return jsonify({'message': f'Error: {str(e)}'}), 500
@@ -939,7 +939,7 @@ def get_cook_dishes(cook_email):
             dishes = [dish.copy() for dish in menu_data if dish.get('cookEmail') == cook_email]
         for dish in dishes:
             if dish.get('image') and not str(dish['image']).startswith('http'):
-                dish['imageUrl'] = f'http://localhost:5000/static/food/{dish["image"]}'
+                dish['imageUrl'] = f'/static/food/{dish["image"]}'
             elif not dish.get('imageUrl'):
                 dish['imageUrl'] = 'https://via.placeholder.com/400x300/ff6347/white?text=Delicious+Food'
         return jsonify({'dishes': dishes, 'count': len(dishes)}), 200
