@@ -88,19 +88,34 @@ def serialize_doc(doc):
     return doc
 
 # MongoDB connection
+
+
 try:
-    client = MongoClient("mongodb://localhost:27017", serverSelectionTimeoutMS=3000)
+    MONGO_URI = os.getenv("MONGO_URI")
+
+    if not MONGO_URI:
+        raise Exception("MONGO_URI environment variable not found")
+
+    client = MongoClient(
+        MONGO_URI,
+        serverSelectionTimeoutMS=5000
+    )
+
     client.server_info()
+
     db = client['homemealsdb']
     users_col = db['users']
     menu_col = db['menu_items']
     orders_col = db['orders']
     ratings_col = db['ratings']
+
     USE_MONGODB = True
-    print("Connected to MongoDB")
+    print("Connected to MongoDB Atlas")
+
 except Exception as e:
     print(f"MongoDB connection failed: {e}")
     print("Using in-memory storage instead")
+
     USE_MONGODB = False
     users_data = []
     menu_data = []
@@ -905,7 +920,7 @@ def get_cooks():
             cooks = [cook.copy() for cook in users_data if cook.get('type') == 'cook']
         for cook in cooks:
             if cook.get('profilePic') and not str(cook['profilePic']).startswith('http'):
-                cook['profilePicUrl'] = f'/static/profiles/{cook["profilePic"]}'
+                cook['profilePicUrl'] = f'http://localhost:5000/static/profiles/{cook["profilePic"]}'
         return jsonify({'cooks': cooks, 'count': len(cooks)}), 200
     except Exception as e:
         return jsonify({'error': str(e), 'cooks': [], 'count': 0}), 500
@@ -923,11 +938,459 @@ def get_cook_details(cook_email):
         if not cook:
             return jsonify({'message': 'Cook not found'}), 404
         if cook.get('profilePic') and not str(cook['profilePic']).startswith('http'):
-          cook['profilePicUrl'] = f'/static/profiles/{cook["profilePic"]}'
+            cook['profilePicUrl'] = f'http://localhost:5000/static/profiles/{cook["profilePic"]}'
         return jsonify({'cook': cook}), 200
     except Exception as e:
         return jsonify({'message': f'Error: {str(e)}'}), 500
+# ============================================================
+# UPDATE COOK AVAILABILITY
+# ============================================================
+@app.route('/api/cooks/<cook_email>/availability', methods=['PUT'])
+def update_cook_availability(cook_email):
+    try:
+        data = request.get_json() or {}
 
+        if 'isAvailable' not in data:
+            return jsonify({
+                'success': False,
+                'message': 'Availability status is required'
+            }), 400
+
+        is_available = bool(data['isAvailable'])
+
+        # -----------------------------
+        # MongoDB
+        # -----------------------------
+        if USE_MONGODB:
+
+            result = users_col.update_one(
+                {
+                    'email': cook_email,
+                    'type': 'cook'
+                },
+                {
+                    '$set': {
+                        'isAvailable': is_available,
+                        'available': is_available,
+                        'availabilityUpdatedAt': datetime.utcnow()
+                    }
+                }
+            )
+
+            if result.matched_count == 0:
+                return jsonify({
+                    'success': False,
+                    'message': 'Cook not found'
+                }), 404
+
+            cook = users_col.find_one({
+                'email': cook_email,
+                'type': 'cook'
+            })
+
+        # -----------------------------
+        # In-memory fallback
+        # -----------------------------
+        else:
+
+            cook = next(
+                (
+                    c for c in users_data
+                    if c.get('email') == cook_email
+                    and c.get('type') == 'cook'
+                ),
+                None
+            )
+
+            if not cook:
+                return jsonify({
+                    'success': False,
+                    'message': 'Cook not found'
+                }), 404
+
+            cook['isAvailable'] = is_available
+            cook['available'] = is_available
+            cook['availabilityUpdatedAt'] = datetime.utcnow()
+
+        cook = serialize_doc(cook)
+
+        # Profile image URL
+        if cook.get('profilePic'):
+
+            if not str(cook['profilePic']).startswith('http'):
+                cook['profilePicUrl'] = (
+                    f'/static/profiles/{cook["profilePic"]}'
+                )
+
+        return jsonify({
+            'success': True,
+            'message': (
+                'You are now available and accepting new orders.'
+                if is_available
+                else
+                'You are now unavailable and will not receive new orders.'
+            ),
+            'isAvailable': is_available,
+            'available': is_available,
+            'cook': cook
+        }), 200
+
+    except Exception as e:
+
+        print(
+            f"Availability update error: {str(e)}"
+        )
+
+        return jsonify({
+            'success': False,
+            'message': f'Error updating availability: {str(e)}'
+        }), 500
+    # ============================================================
+# UPDATE COOK PROFILE
+# WITH PROFILE PICTURE
+# ============================================================
+@app.route('/api/cooks/<cook_email>/profile', methods=['PUT'])
+def update_cook_profile(cook_email):
+
+    try:
+
+        # -----------------------------
+        # Get cook
+        # -----------------------------
+        if USE_MONGODB:
+
+            cook = users_col.find_one({
+                'email': cook_email,
+                'type': 'cook'
+            })
+
+        else:
+
+            cook = next(
+                (
+                    c for c in users_data
+                    if c.get('email') == cook_email
+                    and c.get('type') == 'cook'
+                ),
+                None
+            )
+
+        if not cook:
+
+            return jsonify({
+                'success': False,
+                'message': 'Cook not found'
+            }), 404
+
+
+        # -----------------------------
+        # Get form values
+        # -----------------------------
+        name = request.form.get(
+            'name',
+            cook.get('name', '')
+        ).strip()
+
+        specialties = request.form.get(
+            'specialties',
+            cook.get('specialties', '')
+        ).strip()
+
+        bio = request.form.get(
+            'bio',
+            cook.get('bio', cook.get('description', ''))
+        ).strip()
+
+        location = request.form.get(
+            'location',
+            cook.get('location', cook.get('address', ''))
+        ).strip()
+
+        phone = request.form.get(
+            'phone',
+            cook.get('phone', '')
+        ).strip()
+
+        experience = request.form.get(
+            'experience',
+            cook.get('experience', 0)
+        )
+
+
+        if not name:
+            return jsonify({
+                'success': False,
+                'message': 'Name is required'
+            }), 400
+
+
+        if not specialties:
+
+            return jsonify({
+                'success': False,
+                'message': 'Specialties/Cuisine is required'
+            }), 400
+
+
+        # -----------------------------
+        # Profile image
+        # -----------------------------
+        profile_image = request.files.get(
+            'profileImage'
+        )
+
+        profile_filename = cook.get(
+            'profilePic'
+        )
+
+        profile_url = cook.get(
+            'profilePicUrl'
+        )
+
+
+        if profile_image and profile_image.filename:
+
+            if not allowed_file(
+                profile_image.filename
+            ):
+
+                return jsonify({
+                    'success': False,
+                    'message':
+                        'Invalid profile image type. '
+                        'Use JPG, JPEG, PNG, WEBP or GIF.'
+                }), 400
+
+
+            original_filename = secure_filename(
+                profile_image.filename
+            )
+
+            extension = (
+                original_filename
+                .rsplit('.', 1)[1]
+                .lower()
+            )
+
+
+            profile_filename = (
+                f"profile_"
+                f"{cook_email.split('@')[0]}_"
+                f"{uuid.uuid4().hex[:10]}."
+                f"{extension}"
+            )
+
+
+            profile_path = os.path.join(
+                PROFILES_FOLDER,
+                profile_filename
+            )
+
+
+            # Save image
+            if PIL_AVAILABLE:
+
+                try:
+
+                    image = Image.open(
+                        profile_image
+                    )
+
+                    if image.mode in (
+                        'RGBA',
+                        'LA'
+                    ):
+
+                        background = Image.new(
+                            'RGB',
+                            image.size,
+                            (255, 255, 255)
+                        )
+
+                        background.paste(
+                            image,
+                            mask=(
+                                image.split()[-1]
+                                if image.mode == 'RGBA'
+                                else None
+                            )
+                        )
+
+                        image = background
+
+                    image.thumbnail(
+                        (600, 600),
+                        Image.Resampling.LANCZOS
+                    )
+
+                    image.save(
+                        profile_path,
+                        format='JPEG',
+                        quality=85,
+                        optimize=True
+                    )
+
+                    # Change extension to jpg
+                    jpg_filename = (
+                        f"profile_"
+                        f"{cook_email.split('@')[0]}_"
+                        f"{uuid.uuid4().hex[:10]}.jpg"
+                    )
+
+                    jpg_path = os.path.join(
+                        PROFILES_FOLDER,
+                        jpg_filename
+                    )
+
+                    image.save(
+                        jpg_path,
+                        format='JPEG',
+                        quality=85,
+                        optimize=True
+                    )
+
+                    profile_filename = jpg_filename
+
+                    # Remove first file if different
+                    if os.path.exists(profile_path) and \
+                       profile_path != jpg_path:
+
+                        try:
+                            os.remove(profile_path)
+                        except:
+                            pass
+
+                except Exception as image_error:
+
+                    print(
+                        f"Profile image optimization error: "
+                        f"{image_error}"
+                    )
+
+                    profile_image.seek(0)
+
+                    profile_image.save(
+                        profile_path
+                    )
+
+            else:
+
+                profile_image.save(
+                    profile_path
+                )
+
+
+            profile_url = (
+                f'http://localhost:5000'
+                f'/static/profiles/'
+                f'{profile_filename}'
+            )
+
+
+        # -----------------------------
+        # Updated cook data
+        # -----------------------------
+        update_data = {
+
+            'name': name,
+
+            'specialties':
+                specialties,
+
+            'bio':
+                bio,
+
+            'description':
+                bio,
+
+            'location':
+                location,
+
+            'address':
+                location,
+
+            'phone':
+                phone,
+
+            'experience':
+                int(float(experience))
+                if str(experience).strip()
+                else 0
+        }
+
+
+        if profile_filename:
+
+            update_data['profilePic'] = (
+                profile_filename
+            )
+
+            update_data['profilePicUrl'] = (
+                profile_url
+            )
+
+
+        # -----------------------------
+        # Save
+        # -----------------------------
+        if USE_MONGODB:
+
+            users_col.update_one(
+                {
+                    'email': cook_email,
+                    'type': 'cook'
+                },
+                {
+                    '$set': update_data
+                }
+            )
+
+            updated_cook = users_col.find_one({
+                'email': cook_email,
+                'type': 'cook'
+            })
+
+        else:
+
+            cook.update(
+                update_data
+            )
+
+            updated_cook = cook
+
+
+        updated_cook = serialize_doc(
+            updated_cook
+        )
+
+
+        return jsonify({
+
+            'success': True,
+
+            'message':
+                'Profile updated successfully!',
+
+            'cook':
+                updated_cook
+
+        }), 200
+
+
+    except Exception as e:
+
+        print(
+            f"Profile update error: {str(e)}"
+        )
+
+        return jsonify({
+
+            'success': False,
+
+            'message':
+                f'Error updating profile: {str(e)}'
+
+        }), 500
 # GET DISHES BY COOK
 @app.route('/api/cooks/<cook_email>/dishes', methods=['GET'])
 def get_cook_dishes(cook_email):
@@ -939,7 +1402,7 @@ def get_cook_dishes(cook_email):
             dishes = [dish.copy() for dish in menu_data if dish.get('cookEmail') == cook_email]
         for dish in dishes:
             if dish.get('image') and not str(dish['image']).startswith('http'):
-                dish['imageUrl'] = f'/static/food/{dish["image"]}'
+                dish['imageUrl'] = f'http://localhost:5000/static/food/{dish["image"]}'
             elif not dish.get('imageUrl'):
                 dish['imageUrl'] = 'https://via.placeholder.com/400x300/ff6347/white?text=Delicious+Food'
         return jsonify({'dishes': dishes, 'count': len(dishes)}), 200
@@ -1210,14 +1673,4 @@ if __name__ == '__main__':
     print("FOOD PICTURES ROUTE: /static/food/<filename>")
     print("ADD DISH: POST /api/dishes/add (multipart/form-data)")
     print("BULK FOOD IMAGES: POST /api/dishes/bulk-upload-images (multipart/form-data)")
-    app.run(debug=True, port=5000, host='0.0.0.0')
-
-@app.route('/')
-def home():
-    return send_from_directory(BASE_DIR, 'index.html')
-
-
-if __name__ == '__main__':
-    init_sample_data()
-    print("\nHomeMeals Connect Backend Starting with UPLOADED IMAGES")
     app.run(debug=True, port=5000, host='0.0.0.0')
