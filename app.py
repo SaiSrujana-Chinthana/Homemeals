@@ -20,6 +20,9 @@ CORS(app, resources={r"/*": {"origins": "*"}})
 
 # Static folder configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+@app.route('/')
+def home():
+    return send_from_directory(BASE_DIR, 'index.html')
 STATIC_FOLDER = os.path.join(BASE_DIR, 'static')
 IMAGES_FOLDER = os.path.join(STATIC_FOLDER, 'images')
 PROFILES_FOLDER = os.path.join(STATIC_FOLDER, 'profiles')
