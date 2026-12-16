@@ -100,10 +100,11 @@ try:
         raise Exception("MONGO_URI environment variable not found")
 
     client = MongoClient(
-        MONGO_URI,
-        serverSelectionTimeoutMS=5000
-    )
-
+    MONGO_URI,
+    serverSelectionTimeoutMS=10000,
+    connectTimeoutMS=20000,
+    tls=True
+)
     client.server_info()
 
     db = client['homemealsdb']
